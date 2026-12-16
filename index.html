@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
-(function(){var V='2026-12-16-letra-fix';
+(function(){var V='2026-12-16-sem-karaoke';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V){
 var d=document.createElement('div');
@@ -78,10 +78,8 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 .np input[type=range]{width:100%;accent-color:#f5c542;height:36px}
 .np .times{display:flex;justify-content:space-between;color:#d8c4b2;font-size:14px}
 .np .npback{margin-top:auto;background:#f5c542;color:#24101f;border:0;border-radius:999px;padding:17px;font-size:17px;font-weight:700;width:100%}
-.lyric-line{font-size:20px;line-height:1.55;color:rgba(255,248,238,.45);padding:7px 2px;transition:all .35s}
+.lyric-line{font-size:20px;line-height:1.55;color:#fff8ee;padding:7px 2px}
 .lyric-line.section{font-size:15px;color:rgba(240,168,104,.65);text-transform:uppercase;letter-spacing:.08em;padding-top:20px}
-.lyric-line.current{color:#f5c542;font-size:24px;font-weight:800}
-.lyric-line.done{color:rgba(255,248,238,.8)}
 </style>
 </head>
 <body>
@@ -161,39 +159,26 @@ npSeek.addEventListener('input',()=>{seeking=true;if(audio.duration)document.get
 npSeek.addEventListener('change',()=>{if(audio.duration)audio.currentTime=audio.duration*npSeek.value/1000;seeking=false});
 audio.addEventListener('play',syncNP);audio.addEventListener('pause',syncNP);
 audio.addEventListener('loadedmetadata',()=>{document.getElementById('npDur').textContent=fmt(audio.duration)});
-// Letra sincronizada linha por linha
+// Letra simples: aparece ao clicar, rolagem manual
 const lyricsBox=document.getElementById('lyrics'),lyricsBody=document.getElementById('lyricsBody'),lyricsText=document.getElementById('lyricsText'),lyricsTitle=document.getElementById('lyricsTitle'),lyricsCover=document.getElementById('lyricsCover');
-let lyricsFor=-1,userScrolling=false,scrollTimer=null,lyricLines=[],currentLine=-1;
-lyricsBody.addEventListener('touchstart',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
-lyricsBody.addEventListener('wheel',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
-function renderLyrics(text){lyricsText.innerHTML='';lyricLines=[];currentLine=-1;
+let lyricsFor=-1;
+function renderLyrics(text){lyricsText.innerHTML='';
 let firstLine=true;
 text.split('\n').forEach(raw=>{const line=raw.trim();if(!line)return;
 const d=document.createElement('div');const isTitle=firstLine&&line===tracks[cur][0];firstLine=false;
 const isSection=isTitle||/^\[.*\]$/.test(line);
 d.className='lyric-line'+(isSection?' section':'');d.textContent=isSection?line.replace(/[\[\]]/g,''):line;
-lyricsText.appendChild(d);if(!isSection)lyricLines.push(d)});
+lyricsText.appendChild(d)});
 lyricsBody.scrollTop=0}
 function loadLyrics(){if(lyricsFor===cur)return;lyricsFor=cur;lyricsTitle.textContent=tracks[cur][0];lyricsCover.src=tracks[cur][2];
-lyricsText.innerHTML='<div class="lyric-line">Carregando a letra…</div>';lyricLines=[];currentLine=-1;lyricsBody.scrollTop=0;
+lyricsText.innerHTML='<div class="lyric-line">Carregando a letra…</div>';lyricsBody.scrollTop=0;
 const n=String(cur+1).padStart(2,'0');fetch('letras/'+n+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(lyricsFor===cur)renderLyrics(t)}).catch(()=>{if(lyricsFor===cur)lyricsText.innerHTML='<div class="lyric-line">A letra desta faixa ainda não chegou. Atualize a página no Safari e tente de novo.</div>'})}
 document.getElementById('lyricsBtn').onclick=()=>{loadLyrics();lyricsBox.classList.add('open')};
 document.getElementById('lyricsClose').onclick=()=>lyricsBox.classList.remove('open');
 document.getElementById('lyricsBack').onclick=()=>lyricsBox.classList.remove('open');
 audio.addEventListener('timeupdate',()=>{
 if(audio.duration&&!seeking){npSeek.value=Math.round(1000*audio.currentTime/audio.duration);
-document.getElementById('npCur').textContent=fmt(audio.currentTime);document.getElementById('npDur').textContent=fmt(audio.duration)}
-if(!lyricsBox.classList.contains('open')||!audio.duration||!lyricLines.length)return;
-// Sincronização proporcional conservadora (ajustar aqui se adiantar/atrasar):
-// LYRICS_START = fração da música antes da 1ª linha (introdução instrumental);
-// LYRICS_END = fração onde a última linha termina (antes do outro);
-// LYRICS_LAG = atraso em linhas, pra nunca ficar à frente do canto.
-const LYRICS_START=0.11,LYRICS_END=0.97,LYRICS_LAG=1.0;
-const ratio=audio.currentTime/audio.duration;
-const p=(ratio-LYRICS_START)/(LYRICS_END-LYRICS_START);
-const idx=p<0?-1:Math.min(lyricLines.length-1,Math.floor(p*lyricLines.length-LYRICS_LAG));
-if(idx!==currentLine){currentLine=idx;lyricLines.forEach((el,j)=>{el.classList.toggle('current',j===idx);el.classList.toggle('done',j<idx)});
-if(!userScrolling&&idx>=0){const el=lyricLines[idx];lyricsBody.scrollTo({top:el.offsetTop-lyricsBody.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}}});
+document.getElementById('npCur').textContent=fmt(audio.currentTime);document.getElementById('npDur').textContent=fmt(audio.duration)}});
 document.getElementById('playAll').onclick=()=>play(0);
 document.getElementById('next').onclick=()=>play(cur+1);
 document.getElementById('prev').onclick=()=>play(cur-1);
