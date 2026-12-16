@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Trava anti-cache: se houver versão nova publicada, recarrega uma vez.
-(function(){var V='2026-12-16-limpeza';
+(function(){var V='2026-12-16-aviso';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V&&!sessionStorage.getItem('reloaded-'+t)){sessionStorage.setItem('reloaded-'+t,'1');location.reload();}
 }).catch(function(){});})();
@@ -49,7 +49,7 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 <p>Dê o play e deixe Jeová tocar seu coração!</p>
 <button class="playall" id="playAll">▶ Tocar a coletânea</button>
 <div id="list"></div>
-<div class="how"><p><b>Chegou faixa nova e não apareceu?</b> Feche o app e abra de novo — ele se atualiza sozinho. Se ainda não aparecer, abra o link no navegador, puxe a página pra baixo pra atualizar, e depois abra o ícone de novo.</p></div>
+<div class="how"><p><b>Chegou faixa nova e não apareceu?</b> Feche o app e abra de novo — ele se atualiza sozinho. Se ainda não aparecer, abra o link da Coletânea no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone), puxe a página pra baixo pra atualizar, e depois abra o ícone de novo. Assim qualquer modificação nova entra no seu app. 🎵</p></div>
 <div class="player"><b id="now">Escolha uma faixa</b><audio id="audio" controls preload="metadata"></audio>
 <div class="controls"><button id="prev">⏮ Anterior</button><button id="lyricsBtn">📜 Letra</button><button id="next">Próxima ⏭</button></div></div>
 <div class="lyrics" id="lyrics"><div class="lyrics-head"><img id="lyricsCover" alt=""><b id="lyricsTitle"></b><button class="lyrics-close" id="lyricsClose" aria-label="Fechar letra">✕</button></div><div class="lyrics-body" id="lyricsBody"><pre id="lyricsText"></pre></div><button class="lyrics-back" id="lyricsBack">⬇ Voltar pras músicas</button></div>
