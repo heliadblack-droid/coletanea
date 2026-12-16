@@ -21,6 +21,14 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 .player b{display:block;margin-bottom:8px}audio{width:100%}.controls{display:flex;gap:10px;margin-top:10px}
 .controls button{flex:1;padding:12px;border-radius:12px;border:0;background:#f0a868;color:#24101f;font-weight:700}
 .how{background:rgba(255,255,255,.06);border-radius:18px;padding:16px;margin-top:22px}
+.lyrics{position:fixed;inset:0;background:rgba(23,13,28,.98);z-index:50;display:none;flex-direction:column;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.lyrics.open{display:flex}
+.lyrics-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.lyrics-head img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+.lyrics-head b{font-family:Georgia,serif;font-size:22px;flex:1}
+.lyrics-close{background:#f0a868;color:#24101f;border:0;border-radius:999px;width:42px;height:42px;font-size:18px;font-weight:700}
+.lyrics-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:auto;padding:10px 4px 40px}
+.lyrics-body pre{white-space:pre-wrap;font-family:inherit;font-size:19px;line-height:1.75;color:#fff8ee;margin:0}
 </style>
 </head>
 <body>
@@ -32,7 +40,8 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 <div id="list"></div>
 <div class="how"><b>Como fixar na tela inicial do iPhone</b><p>1. Abra este link no Safari.<br>2. Toque em Compartilhar.<br>3. Toque em “Adicionar à Tela de Início”.<br>4. Pronto — fica o ícone “Coletânea” na sua tela.</p><p><b>Chegou faixa nova e não apareceu?</b> Abra este link no Safari, puxe a página pra baixo pra atualizar, e depois abra o ícone de novo. Assim você nunca fica com a versão antiga guardada.</p></div>
 <div class="player"><b id="now">Escolha uma faixa</b><audio id="audio" controls preload="metadata"></audio>
-<div class="controls"><button id="prev">⏮ Anterior</button><button id="next">Próxima ⏭</button></div></div>
+<div class="controls"><button id="prev">⏮ Anterior</button><button id="lyricsBtn">📜 Letra</button><button id="next">Próxima ⏭</button></div></div>
+<div class="lyrics" id="lyrics"><div class="lyrics-head"><img id="lyricsCover" alt=""><b id="lyricsTitle"></b><button class="lyrics-close" id="lyricsClose" aria-label="Fechar letra">✕</button></div><div class="lyrics-body" id="lyricsBody"><pre id="lyricsText"></pre></div></div>
 <script>
 const tracks=[
 ["Um Dia de Cada Vez","audio/01-um-dia-de-cada-vez.mp3","capas/01.jpg"],
@@ -47,7 +56,19 @@ tracks.forEach((t,i)=>{const b=document.createElement('button');b.className='tra
 function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];document.querySelectorAll('.track').forEach((e,j)=>e.classList.toggle('active',j===cur));
 if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:tracks[cur][0],artist:'Coletânea',artwork:[{src:tracks[cur][2],sizes:'512x512',type:'image/jpeg'}]});
 navigator.mediaSession.setActionHandler('nexttrack',()=>play(cur+1));navigator.mediaSession.setActionHandler('previoustrack',()=>play(cur-1));}
-audio.play()}
+audio.play();loadLyrics()}
+const lyricsBox=document.getElementById('lyrics'),lyricsBody=document.getElementById('lyricsBody'),lyricsText=document.getElementById('lyricsText'),lyricsTitle=document.getElementById('lyricsTitle'),lyricsCover=document.getElementById('lyricsCover');
+let lyricsFor=-1,userScrolling=false,scrollTimer=null;
+lyricsBody.addEventListener('touchstart',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
+lyricsBody.addEventListener('wheel',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
+function loadLyrics(){if(lyricsFor===cur)return;lyricsFor=cur;lyricsTitle.textContent=tracks[cur][0];lyricsCover.src=tracks[cur][2];lyricsText.textContent='Carregando a letra…';lyricsBody.scrollTop=0;
+const n=String(cur+1).padStart(2,'0');fetch('letras/'+n+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(lyricsFor===cur)lyricsText.textContent=t}).catch(()=>{if(lyricsFor===cur)lyricsText.textContent='A letra desta faixa ainda não chegou. Atualize a página no Safari e tente de novo.'})}
+document.getElementById('lyricsBtn').onclick=()=>{loadLyrics();lyricsBox.classList.add('open')};
+document.getElementById('lyricsClose').onclick=()=>lyricsBox.classList.remove('open');
+audio.addEventListener('timeupdate',()=>{if(!lyricsBox.classList.contains('open')||userScrolling||!audio.duration)return;
+const max=lyricsBody.scrollHeight-lyricsBody.clientHeight;if(max<=0)return;
+const target=max*Math.min(1,Math.max(0,(audio.currentTime/audio.duration-0.02)/0.94));
+lyricsBody.scrollTop+=(target-lyricsBody.scrollTop)*0.08});
 document.getElementById('playAll').onclick=()=>play(0);
 document.getElementById('next').onclick=()=>play(cur+1);
 document.getElementById('prev').onclick=()=>play(cur-1);
