@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
-(function(){var V='2026-12-16-faixa9v2';
+(function(){var V='2026-12-16-10faixas';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V){
 var d=document.createElement('div');
@@ -68,7 +68,8 @@ const tracks=[
 ["Volta Pra Casa","audio/06-volta-pra-casa.mp3","capas/06.jpg"],
 ["Não Desista de Você","audio/07-nao-desista-de-voce.mp3","capas/07.jpg"],
 ["Gratidão","audio/08-gratidao.mp3","capas/08.jpg"],
-["Confiança","audio/09-confianca.mp3","capas/09.jpg"]];
+["Confiança","audio/09-confianca.mp3","capas/09.jpg"],
+["Até Logo","audio/10-ate-logo.mp3","capas/10.jpg"]];
 let cur=0;const audio=document.getElementById('audio'),list=document.getElementById('list'),now=document.getElementById('now');
 tracks.forEach((t,i)=>{const b=document.createElement('button');b.className='track';b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div>`;b.onclick=()=>play(i);list.appendChild(b)});
 function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];document.querySelectorAll('.track').forEach((e,j)=>e.classList.toggle('active',j===cur));
