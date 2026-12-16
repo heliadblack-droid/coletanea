@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coletânea</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coletânea">
+<meta name="theme-color" content="#1d1020">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#2a1530,#170d1c);color:#fff8ee;min-height:100vh;padding:28px 18px 120px}
+h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p{color:#e8d8c8;line-height:1.5}
+.playall{background:#f08a4b;color:#24101f;border:0;border-radius:999px;padding:14px 22px;font-weight:700;font-size:16px;margin:14px 0 22px}
+.track{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;border-radius:18px;padding:10px;margin:0 0 12px}
+.track img{width:64px;height:64px;object-fit:cover;border-radius:12px}.track b{display:block;font-size:17px}.track span{color:#d8c4b2;font-size:14px}
+.track.active{outline:2px solid #f0a868;background:rgba(240,168,104,.14)}
+.player{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(32,18,38,.96);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px;backdrop-filter:blur(12px)}
+.player b{display:block;margin-bottom:8px}audio{width:100%}.controls{display:flex;gap:10px;margin-top:10px}
+.controls button{flex:1;padding:12px;border-radius:12px;border:0;background:#f0a868;color:#24101f;font-weight:700}
+.how{background:rgba(255,255,255,.06);border-radius:18px;padding:16px;margin-top:22px}
+</style>
+</head>
+<body>
+<h1>Coletânea <em>para ouvir com calma</em></h1>
+<p>Seis faixas feitas com carinho, uma atrás da outra. Dê o play e pode trocar de aba ou mexer em outras coisas no celular — a música continua tocando.</p>
+<button class="playall" id="playAll">▶ Tocar a coletânea</button>
+<div id="list"></div>
+<div class="how"><b>Como fixar na tela inicial do iPhone</b><p>1. Abra este link no Safari.<br>2. Toque em Compartilhar.<br>3. Toque em “Adicionar à Tela de Início”.<br>4. Pronto — fica o ícone “Coletânea” na sua tela.</p></div>
+<div class="player"><b id="now">Escolha uma faixa</b><audio id="audio" controls preload="metadata"></audio>
+<div class="controls"><button id="prev">⏮ Anterior</button><button id="next">Próxima ⏭</button></div></div>
+<script>
+const tracks=[
+["Um Dia de Cada Vez","audio/01-um-dia-de-cada-vez.mp3","capas/01.jpg"],
+["Bolsa no Ombro","audio/02-bolsa-no-ombro.mp3","capas/02.jpg"],
+["Novo Mundo","audio/03-novo-mundo.mp3","capas/03.jpg"],
+["Família Espiritual","audio/04-familia-espiritual.mp3","capas/04.jpg"],
+["Felicidade Eterna","audio/05-felicidade-eterna.mp3","capas/05.jpg"],
+["Volta Pra Casa","audio/06-volta-pra-casa.mp3","capas/06.jpg"]];
+let cur=0;const audio=document.getElementById('audio'),list=document.getElementById('list'),now=document.getElementById('now');
+tracks.forEach((t,i)=>{const b=document.createElement('button');b.className='track';b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div>`;b.onclick=()=>play(i);list.appendChild(b)});
+function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];document.querySelectorAll('.track').forEach((e,j)=>e.classList.toggle('active',j===cur));
+if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:tracks[cur][0],artist:'Coletânea',artwork:[{src:tracks[cur][2],sizes:'512x512',type:'image/jpeg'}]});
+navigator.mediaSession.setActionHandler('nexttrack',()=>play(cur+1));navigator.mediaSession.setActionHandler('previoustrack',()=>play(cur-1));}
+audio.play()}
+document.getElementById('playAll').onclick=()=>play(0);
+document.getElementById('next').onclick=()=>play(cur+1);
+document.getElementById('prev').onclick=()=>play(cur-1);
+audio.addEventListener('ended',()=>{if(cur<tracks.length-1)play(cur+1)});
+</script>
+</body>
+</html>
