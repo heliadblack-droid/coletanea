@@ -14,11 +14,16 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-// Trava anti-cache: se houver versão nova publicada, recarrega uma vez.
-(function(){var V='2026-12-16-aviso';
+// Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
+(function(){var V='2026-12-16-aviso2';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-t=t.trim();if(t&&t!==V&&!sessionStorage.getItem('reloaded-'+t)){sessionStorage.setItem('reloaded-'+t,'1');location.reload();}
-}).catch(function(){});})();
+t=t.trim();if(t&&t!==V){
+var d=document.createElement('div');
+d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#f5c542;color:#24101f;padding:16px 18px;text-align:center;font-weight:700;font-size:16px;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+d.innerHTML='🎵 Tem novidade na Coletânea!<br><a href="#" id="updLink" style="color:#24101f;text-decoration:underline">Clique aqui e atualize o seu app</a>';
+document.body.appendChild(d);
+document.getElementById('updLink').onclick=function(e){e.preventDefault();location.href=location.pathname+'?v='+t;};
+}}).catch(function(){});})();
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#2a1530,#170d1c);color:#fff8ee;min-height:100vh;padding:28px 18px 220px}
