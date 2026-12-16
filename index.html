@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
-(function(){var V='2026-12-16-ajustes';
+(function(){var V='2026-12-16-letra-fix';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V){
 var d=document.createElement('div');
@@ -36,7 +36,7 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 .player b{display:block;margin-bottom:8px}audio{width:100%}.controls{display:flex;gap:10px;margin-top:10px}
 .controls button{flex:1;padding:12px;border-radius:12px;border:0;background:#f0a868;color:#24101f;font-weight:700}
 .how{background:rgba(255,255,255,.06);border-radius:18px;padding:16px;margin-top:22px}
-.lyrics{position:fixed;inset:0;background:rgba(23,13,28,.98);z-index:50;display:none;flex-direction:column;padding:calc(64px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.lyrics{position:fixed;inset:0;background:rgba(23,13,28,.98);z-index:70;display:none;flex-direction:column;padding:calc(64px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 .lyrics-back{margin-top:14px;background:#f0a868;color:#24101f;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:700;width:100%}
 .lyrics.open{display:flex}
 .lyrics-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
@@ -188,7 +188,7 @@ if(!lyricsBox.classList.contains('open')||!audio.duration||!lyricLines.length)re
 // LYRICS_START = fração da música antes da 1ª linha (introdução instrumental);
 // LYRICS_END = fração onde a última linha termina (antes do outro);
 // LYRICS_LAG = atraso em linhas, pra nunca ficar à frente do canto.
-const LYRICS_START=0.09,LYRICS_END=0.97,LYRICS_LAG=0.5;
+const LYRICS_START=0.11,LYRICS_END=0.97,LYRICS_LAG=1.0;
 const ratio=audio.currentTime/audio.duration;
 const p=(ratio-LYRICS_START)/(LYRICS_END-LYRICS_START);
 const idx=p<0?-1:Math.min(lyricLines.length-1,Math.floor(p*lyricLines.length-LYRICS_LAG));
