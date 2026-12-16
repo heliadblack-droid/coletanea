@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
-(function(){var V='2026-12-16-faixa10v2';
+(function(){var V='2026-12-16-ajustes';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V){
 var d=document.createElement('div');
@@ -45,24 +45,36 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 .lyrics-close{background:#f0a868;color:#24101f;border:0;border-radius:999px;width:42px;height:42px;font-size:18px;font-weight:700}
 .lyrics-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:auto;padding:10px 4px 40px}
 .lyrics-body pre{white-space:pre-wrap;font-family:inherit;font-size:19px;line-height:1.75;color:#fff8ee;margin:0}
-.favbtn{background:none;border:0;font-size:24px;margin-left:auto;padding:8px}
+.favbtn{background:none;border:0;margin-left:auto;padding:8px;flex-shrink:0}
 .filterbar{display:flex;gap:10px;margin:0 0 16px}
 .filterbar button{flex:1;padding:12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff8ee;font-weight:700}
 .filterbar button.on{background:#f5c542;color:#24101f}
 .player-top{display:flex;align-items:center;gap:12px;cursor:pointer}
 .player-top img{width:52px;height:52px;border-radius:10px;object-fit:cover}
 .player-top b{flex:1;margin:0}
-.expand{background:none;border:0;color:#f0a868;font-size:22px;padding:6px}
+.expand{background:#f5c542;border:0;color:#24101f;padding:0;flex-shrink:0;width:52px;height:52px;min-width:52px;border-radius:50%;box-shadow:0 6px 18px rgba(245,197,66,.35)}
 .np{position:fixed;inset:0;background:linear-gradient(180deg,#3a1a42,#170d1c);z-index:60;display:none;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
 .np.open{display:flex}
 .np img.big{width:100%;max-width:420px;aspect-ratio:1;object-fit:cover;border-radius:22px;margin:0 auto 20px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .np h2{font-family:Georgia,serif;font-size:30px;margin:0;text-align:center}
 .np .artist{text-align:center;color:#d8c4b2;margin:6px 0 18px}
-.np .row{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0}
-.np .iconbtn{background:none;border:0;color:#fff8ee;font-size:30px;padding:10px}
-.np .iconbtn.small{font-size:24px;opacity:.55}
+.np .row{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+.np .row>*{flex-shrink:0}
+.iconbtn svg,.playbig svg,.favbtn svg,.expand svg,.controls svg,.playall svg{display:block}
+.favbtn{color:rgba(255,248,238,.75);display:flex;align-items:center;justify-content:center}
+.favbtn.on{color:#e23b4e}
+.np .iconbtn{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;position:relative}
+.np .iconbtn.small{width:46px;height:46px}
+.np .rep-badge{position:absolute;top:2px;right:2px;background:#f5c542;color:#24101f;font-size:11px;font-weight:800;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1}
+.controls button{display:flex;align-items:center;justify-content:center;gap:8px}
+.playall{display:inline-flex;align-items:center;gap:9px}
+.expand{display:flex;align-items:center;justify-content:center}
+.np .iconbtn{background:none;border:0;color:#fff8ee;padding:0}
+.np .iconbtn.small{opacity:.55}
+.np #npFav{opacity:1;color:rgba(255,248,238,.8)}
+.np #npFav.on{color:#e23b4e}
 .np .iconbtn.small.on{opacity:1;color:#f5c542}
-.np .playbig{background:#f08a4b;color:#24101f;border:0;border-radius:999px;width:84px;height:84px;font-size:36px;font-weight:700}
+.np .playbig{background:#f08a4b;color:#24101f;border:0;border-radius:50%;width:80px;height:80px;min-width:80px;min-height:80px;flex:0 0 80px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 10px 28px rgba(240,138,75,.35)}
 .np input[type=range]{width:100%;accent-color:#f5c542;height:36px}
 .np .times{display:flex;justify-content:space-between;color:#d8c4b2;font-size:14px}
 .np .npback{margin-top:auto;background:#f5c542;color:#24101f;border:0;border-radius:999px;padding:17px;font-size:17px;font-weight:700;width:100%}
@@ -77,18 +89,26 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 <p>Faixas exclusivas feitas com carinho para você se aproximar ainda mais de Jeová durante o seu dia e noite!</p>
 <p>Músicas autorais e escritas por Heliad Ferreira</p>
 <p>Dê o play e deixe Jeová tocar seu coração!</p>
-<button class="playall" id="playAll">▶ Tocar a coletânea</button>
-<div class="filterbar"><button id="filterAll" class="on">🎵 Todas</button><button id="filterFav">❤️ Favoritas</button></div><div id="list"></div>
+<button class="playall" id="playAll"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg>Tocar a coletânea</button>
+<div class="filterbar"><button id="filterAll" class="on">🎵 Todas</button><button id="filterFav">Favoritas</button></div><div id="list"></div>
 <div class="how"><p><b>Chegou faixa nova e não apareceu?</b> Feche o app e abra de novo — ele se atualiza sozinho. Se ainda não aparecer, abra o link da Coletânea no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone), puxe a página pra baixo pra atualizar, e depois abra o ícone de novo. Assim qualquer modificação nova entra no seu app. 🎵</p></div>
-<div class="player"><div class="player-top" id="playerTop"><img id="nowCover" src="capas/01.jpg" alt=""><b id="now">Escolha uma faixa</b><button class="expand" aria-label="Abrir tocando agora">⬆</button></div><audio id="audio" controls preload="metadata"></audio>
-<div class="controls"><button id="prev">⏮ Anterior</button><button id="lyricsBtn">📜 Letra</button><button id="next">Próxima ⏭</button></div></div>
+<div class="player"><div class="player-top" id="playerTop"><img id="nowCover" src="capas/01.jpg" alt=""><b id="now">Escolha uma faixa</b><button class="expand" aria-label="Abrir tocando agora"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button></div><audio id="audio" controls preload="metadata"></audio>
+<div class="controls"><button id="prev"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM20 6.14v11.72c0 .8-.87 1.3-1.56.88L8.94 12.88a1.04 1.04 0 0 1 0-1.76l9.5-5.86c.69-.42 1.56.08 1.56.88z"/></svg>Anterior</button><button id="lyricsBtn">Letra</button><button id="next">Próxima<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM4 6.14v11.72c0 .8.87 1.3 1.56.88l9.5-5.86a1.04 1.04 0 0 0 0-1.76l-9.5-5.86C4.87 4.84 4 5.34 4 6.14z"/></svg></button></div></div>
 <div class="np" id="nowPlaying"><img class="big" id="npCover" alt=""><h2 id="npTitle"></h2><div class="artist">Coletânea · Heliad Ferreira</div>
 <input type="range" id="npSeek" min="0" max="1000" value="0"><div class="times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
-<div class="row"><button class="iconbtn small" id="npRepeat" aria-label="Repetir">🔁</button><button class="iconbtn" id="npPrev">⏮</button><button class="playbig" id="npPlay">▶</button><button class="iconbtn" id="npNext">⏭</button><button class="iconbtn small" id="npFav" aria-label="Favoritar">🤍</button></div>
-<div class="row"><button class="iconbtn small on" id="npLyrics" style="font-size:17px;font-weight:700">📜 Ver a letra cantando junto</button></div>
-<button class="npback" id="npBack">⬇ Voltar pras músicas</button></div>
-<div class="lyrics" id="lyrics"><div class="lyrics-head"><img id="lyricsCover" alt=""><b id="lyricsTitle"></b><button class="lyrics-close" id="lyricsClose" aria-label="Fechar letra">✕</button></div><div class="lyrics-body" id="lyricsBody"><div id="lyricsText"></div></div><button class="lyrics-back" id="lyricsBack">⬇ Voltar pras músicas</button></div>
+<div class="row"><button class="iconbtn small" id="npRepeat" aria-label="Repetir"></button><button class="iconbtn" id="npPrev" aria-label="Anterior"></button><button class="playbig" id="npPlay" aria-label="Tocar ou pausar"></button><button class="iconbtn" id="npNext" aria-label="Próxima"></button><button class="iconbtn small" id="npFav" aria-label="Favoritar"></button></div>
+<div class="row"><button class="iconbtn small on" id="npLyrics" style="font-size:18px;font-weight:700;width:auto;height:auto;padding:14px 26px;border-radius:999px;background:rgba(245,197,66,.14);color:#f5c542;opacity:1">Ver a letra</button></div>
+<button class="npback" id="npBack">Voltar para as músicas</button></div>
+<div class="lyrics" id="lyrics"><div class="lyrics-head"><img id="lyricsCover" alt=""><b id="lyricsTitle"></b><button class="lyrics-close" id="lyricsClose" aria-label="Fechar letra">✕</button></div><div class="lyrics-body" id="lyricsBody"><div id="lyricsText"></div></div><button class="lyrics-back" id="lyricsBack">Voltar para as músicas</button></div>
 <script>
+const ICON={
+play:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg>',
+pause:'<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+prev:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM20 6.14v11.72c0 .8-.87 1.3-1.56.88L8.94 12.88a1.04 1.04 0 0 1 0-1.76l9.5-5.86c.69-.42 1.56.08 1.56.88z"/></svg>',
+next:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM4 6.14v11.72c0 .8.87 1.3 1.56.88l9.5-5.86a1.04 1.04 0 0 0 0-1.76l-9.5-5.86C4.87 4.84 4 5.34 4 6.14z"/></svg>',
+repeat:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>',
+heart:(f)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5.2 5.2 0 1 1 12 6.01a5.2 5.2 0 1 1 7.5 6.56z"/></svg>'
+};
 const tracks=[
 ["Um Dia de Cada Vez","audio/01-um-dia-de-cada-vez.mp3","capas/01.jpg"],
 ["Bolsa no Ombro","audio/02-bolsa-no-ombro.mp3","capas/02.jpg"],
@@ -108,10 +128,10 @@ function isFav(i){return favs.includes(i)}
 function toggleFav(i){favs=isFav(i)?favs.filter(x=>x!==i):[...favs,i];saveFavs();renderList();syncNP()}
 function renderList(){list.innerHTML='';tracks.forEach((t,i)=>{if(onlyFav&&!isFav(i))return;
 const b=document.createElement('div');b.className='track'+(i===cur&&audio.src?' active':'');
-b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div><button class="favbtn" aria-label="Favoritar">${isFav(i)?'❤️':'🤍'}</button>`;
+b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div><button class="favbtn${isFav(i)?' on':''}" aria-label="Favoritar">${ICON.heart(isFav(i))}</button>`;
 b.querySelector('img').onclick=()=>play(i);b.querySelector('div').onclick=()=>play(i);
 b.querySelector('.favbtn').onclick=e=>{e.stopPropagation();toggleFav(i)};list.appendChild(b)});
-if(onlyFav&&!list.children.length)list.innerHTML='<p>Nenhuma favorita ainda. Toque no 🤍 de uma faixa pra favoritar ❤️</p>'}
+if(onlyFav&&!list.children.length)list.innerHTML='<p>Nenhuma favorita ainda. Toque no coração de uma faixa pra favoritar</p>'}
 document.getElementById('filterAll').onclick=()=>{onlyFav=false;document.getElementById('filterAll').classList.add('on');document.getElementById('filterFav').classList.remove('on');renderList()};
 document.getElementById('filterFav').onclick=()=>{onlyFav=true;document.getElementById('filterFav').classList.add('on');document.getElementById('filterAll').classList.remove('on');renderList()};
 function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];
@@ -123,10 +143,11 @@ audio.play();loadLyrics()}
 const np=document.getElementById('nowPlaying'),npSeek=document.getElementById('npSeek');
 function fmt(t){if(!isFinite(t))return'0:00';t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function syncNP(){document.getElementById('npCover').src=tracks[cur][2];document.getElementById('npTitle').textContent=tracks[cur][0];
-document.getElementById('npFav').textContent=isFav(cur)?'❤️':'🤍';
+document.getElementById('npFav').innerHTML=ICON.heart(isFav(cur));
 document.getElementById('npFav').classList.toggle('on',isFav(cur));
-const r=document.getElementById('npRepeat');r.textContent=repeatMode===2?'🔂':'🔁';r.classList.toggle('on',repeatMode>0);
-document.getElementById('npPlay').textContent=audio.paused?'▶':'⏸'}
+const r=document.getElementById('npRepeat');r.innerHTML=ICON.repeat+(repeatMode===2?'<span class="rep-badge">1</span>':'');r.classList.toggle('on',repeatMode>0);
+document.getElementById('npPlay').innerHTML=audio.paused?ICON.play:ICON.pause;
+document.getElementById('npPrev').innerHTML=ICON.prev;document.getElementById('npNext').innerHTML=ICON.next}
 document.getElementById('playerTop').onclick=()=>{if(!audio.src)play(0);syncNP();np.classList.add('open')};
 document.getElementById('npBack').onclick=()=>np.classList.remove('open');
 document.getElementById('npPlay').onclick=()=>{if(!audio.src){play(cur);return}audio.paused?audio.play():audio.pause();syncNP()};
@@ -146,8 +167,10 @@ let lyricsFor=-1,userScrolling=false,scrollTimer=null,lyricLines=[],currentLine=
 lyricsBody.addEventListener('touchstart',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
 lyricsBody.addEventListener('wheel',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
 function renderLyrics(text){lyricsText.innerHTML='';lyricLines=[];currentLine=-1;
+let firstLine=true;
 text.split('\n').forEach(raw=>{const line=raw.trim();if(!line)return;
-const d=document.createElement('div');const isSection=/^\[.*\]$/.test(line);
+const d=document.createElement('div');const isTitle=firstLine&&line===tracks[cur][0];firstLine=false;
+const isSection=isTitle||/^\[.*\]$/.test(line);
 d.className='lyric-line'+(isSection?' section':'');d.textContent=isSection?line.replace(/[\[\]]/g,''):line;
 lyricsText.appendChild(d);if(!isSection)lyricLines.push(d)});
 lyricsBody.scrollTop=0}
@@ -161,11 +184,16 @@ audio.addEventListener('timeupdate',()=>{
 if(audio.duration&&!seeking){npSeek.value=Math.round(1000*audio.currentTime/audio.duration);
 document.getElementById('npCur').textContent=fmt(audio.currentTime);document.getElementById('npDur').textContent=fmt(audio.duration)}
 if(!lyricsBox.classList.contains('open')||!audio.duration||!lyricLines.length)return;
-// distribui proporcionalmente, com respiro no início/fim (intro/outro)
-const p=Math.min(1,Math.max(0,(audio.currentTime/audio.duration-0.03)/0.92));
-const idx=Math.min(lyricLines.length-1,Math.floor(p*lyricLines.length));
+// Sincronização proporcional conservadora (ajustar aqui se adiantar/atrasar):
+// LYRICS_START = fração da música antes da 1ª linha (introdução instrumental);
+// LYRICS_END = fração onde a última linha termina (antes do outro);
+// LYRICS_LAG = atraso em linhas, pra nunca ficar à frente do canto.
+const LYRICS_START=0.09,LYRICS_END=0.97,LYRICS_LAG=0.5;
+const ratio=audio.currentTime/audio.duration;
+const p=(ratio-LYRICS_START)/(LYRICS_END-LYRICS_START);
+const idx=p<0?-1:Math.min(lyricLines.length-1,Math.floor(p*lyricLines.length-LYRICS_LAG));
 if(idx!==currentLine){currentLine=idx;lyricLines.forEach((el,j)=>{el.classList.toggle('current',j===idx);el.classList.toggle('done',j<idx)});
-if(!userScrolling){const el=lyricLines[idx];lyricsBody.scrollTo({top:el.offsetTop-lyricsBody.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}}});
+if(!userScrolling&&idx>=0){const el=lyricLines[idx];lyricsBody.scrollTo({top:el.offsetTop-lyricsBody.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}}});
 document.getElementById('playAll').onclick=()=>play(0);
 document.getElementById('next').onclick=()=>play(cur+1);
 document.getElementById('prev').onclick=()=>play(cur-1);
