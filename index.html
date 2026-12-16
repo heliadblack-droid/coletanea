@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
-(function(){var V='2026-12-16-10faixas';
+(function(){var V='2026-12-16-player';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V){
 var d=document.createElement('div');
@@ -45,6 +45,31 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 .lyrics-close{background:#f0a868;color:#24101f;border:0;border-radius:999px;width:42px;height:42px;font-size:18px;font-weight:700}
 .lyrics-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:auto;padding:10px 4px 40px}
 .lyrics-body pre{white-space:pre-wrap;font-family:inherit;font-size:19px;line-height:1.75;color:#fff8ee;margin:0}
+.favbtn{background:none;border:0;font-size:24px;margin-left:auto;padding:8px}
+.filterbar{display:flex;gap:10px;margin:0 0 16px}
+.filterbar button{flex:1;padding:12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff8ee;font-weight:700}
+.filterbar button.on{background:#f5c542;color:#24101f}
+.player-top{display:flex;align-items:center;gap:12px;cursor:pointer}
+.player-top img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.player-top b{flex:1;margin:0}
+.expand{background:none;border:0;color:#f0a868;font-size:22px;padding:6px}
+.np{position:fixed;inset:0;background:linear-gradient(180deg,#3a1a42,#170d1c);z-index:60;display:none;flex-direction:column;padding:calc(56px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+.np.open{display:flex}
+.np img.big{width:100%;max-width:420px;aspect-ratio:1;object-fit:cover;border-radius:22px;margin:0 auto 20px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.np h2{font-family:Georgia,serif;font-size:30px;margin:0;text-align:center}
+.np .artist{text-align:center;color:#d8c4b2;margin:6px 0 18px}
+.np .row{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0}
+.np .iconbtn{background:none;border:0;color:#fff8ee;font-size:30px;padding:10px}
+.np .iconbtn.small{font-size:24px;opacity:.55}
+.np .iconbtn.small.on{opacity:1;color:#f5c542}
+.np .playbig{background:#f08a4b;color:#24101f;border:0;border-radius:999px;width:84px;height:84px;font-size:36px;font-weight:700}
+.np input[type=range]{width:100%;accent-color:#f5c542;height:36px}
+.np .times{display:flex;justify-content:space-between;color:#d8c4b2;font-size:14px}
+.np .npback{margin-top:auto;background:#f5c542;color:#24101f;border:0;border-radius:999px;padding:17px;font-size:17px;font-weight:700;width:100%}
+.lyric-line{font-size:20px;line-height:1.55;color:rgba(255,248,238,.45);padding:7px 2px;transition:all .35s}
+.lyric-line.section{font-size:15px;color:rgba(240,168,104,.65);text-transform:uppercase;letter-spacing:.08em;padding-top:20px}
+.lyric-line.current{color:#f5c542;font-size:24px;font-weight:800}
+.lyric-line.done{color:rgba(255,248,238,.8)}
 </style>
 </head>
 <body>
@@ -53,11 +78,16 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 <p>Músicas autorais e escritas por Heliad Ferreira</p>
 <p>Dê o play e deixe Jeová tocar seu coração!</p>
 <button class="playall" id="playAll">▶ Tocar a coletânea</button>
-<div id="list"></div>
+<div class="filterbar"><button id="filterAll" class="on">🎵 Todas</button><button id="filterFav">❤️ Favoritas</button></div><div id="list"></div>
 <div class="how"><p><b>Chegou faixa nova e não apareceu?</b> Feche o app e abra de novo — ele se atualiza sozinho. Se ainda não aparecer, abra o link da Coletânea no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone), puxe a página pra baixo pra atualizar, e depois abra o ícone de novo. Assim qualquer modificação nova entra no seu app. 🎵</p></div>
-<div class="player"><b id="now">Escolha uma faixa</b><audio id="audio" controls preload="metadata"></audio>
+<div class="player"><div class="player-top" id="playerTop"><img id="nowCover" src="capas/01.jpg" alt=""><b id="now">Escolha uma faixa</b><button class="expand" aria-label="Abrir tocando agora">⬆</button></div><audio id="audio" controls preload="metadata"></audio>
 <div class="controls"><button id="prev">⏮ Anterior</button><button id="lyricsBtn">📜 Letra</button><button id="next">Próxima ⏭</button></div></div>
-<div class="lyrics" id="lyrics"><div class="lyrics-head"><img id="lyricsCover" alt=""><b id="lyricsTitle"></b><button class="lyrics-close" id="lyricsClose" aria-label="Fechar letra">✕</button></div><div class="lyrics-body" id="lyricsBody"><pre id="lyricsText"></pre></div><button class="lyrics-back" id="lyricsBack">⬇ Voltar pras músicas</button></div>
+<div class="np" id="nowPlaying"><img class="big" id="npCover" alt=""><h2 id="npTitle"></h2><div class="artist">Coletânea · Heliad Ferreira</div>
+<input type="range" id="npSeek" min="0" max="1000" value="0"><div class="times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+<div class="row"><button class="iconbtn small" id="npRepeat" aria-label="Repetir">🔁</button><button class="iconbtn" id="npPrev">⏮</button><button class="playbig" id="npPlay">▶</button><button class="iconbtn" id="npNext">⏭</button><button class="iconbtn small" id="npFav" aria-label="Favoritar">🤍</button></div>
+<div class="row"><button class="iconbtn small on" id="npLyrics" style="font-size:17px;font-weight:700">📜 Ver a letra cantando junto</button></div>
+<button class="npback" id="npBack">⬇ Voltar pras músicas</button></div>
+<div class="lyrics" id="lyrics"><div class="lyrics-head"><img id="lyricsCover" alt=""><b id="lyricsTitle"></b><button class="lyrics-close" id="lyricsClose" aria-label="Fechar letra">✕</button></div><div class="lyrics-body" id="lyricsBody"><div id="lyricsText"></div></div><button class="lyrics-back" id="lyricsBack">⬇ Voltar pras músicas</button></div>
 <script>
 const tracks=[
 ["Um Dia de Cada Vez","audio/01-um-dia-de-cada-vez.mp3","capas/01.jpg"],
@@ -70,29 +100,78 @@ const tracks=[
 ["Gratidão","audio/08-gratidao.mp3","capas/08.jpg"],
 ["Confiança","audio/09-confianca.mp3","capas/09.jpg"],
 ["Até Logo","audio/10-ate-logo.mp3","capas/10.jpg"]];
-let cur=0;const audio=document.getElementById('audio'),list=document.getElementById('list'),now=document.getElementById('now');
-tracks.forEach((t,i)=>{const b=document.createElement('button');b.className='track';b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div>`;b.onclick=()=>play(i);list.appendChild(b)});
-function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];document.querySelectorAll('.track').forEach((e,j)=>e.classList.toggle('active',j===cur));
+let cur=0,repeatMode=0,onlyFav=false;
+const audio=document.getElementById('audio'),list=document.getElementById('list'),now=document.getElementById('now');
+let favs=[];try{favs=JSON.parse(localStorage.getItem('coletanea-favs')||'[]')}catch(e){favs=[]}
+function saveFavs(){try{localStorage.setItem('coletanea-favs',JSON.stringify(favs))}catch(e){}}
+function isFav(i){return favs.includes(i)}
+function toggleFav(i){favs=isFav(i)?favs.filter(x=>x!==i):[...favs,i];saveFavs();renderList();syncNP()}
+function renderList(){list.innerHTML='';tracks.forEach((t,i)=>{if(onlyFav&&!isFav(i))return;
+const b=document.createElement('div');b.className='track'+(i===cur&&audio.src?' active':'');
+b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div><button class="favbtn" aria-label="Favoritar">${isFav(i)?'❤️':'🤍'}</button>`;
+b.querySelector('img').onclick=()=>play(i);b.querySelector('div').onclick=()=>play(i);
+b.querySelector('.favbtn').onclick=e=>{e.stopPropagation();toggleFav(i)};list.appendChild(b)});
+if(onlyFav&&!list.children.length)list.innerHTML='<p>Nenhuma favorita ainda. Toque no 🤍 de uma faixa pra favoritar ❤️</p>'}
+document.getElementById('filterAll').onclick=()=>{onlyFav=false;document.getElementById('filterAll').classList.add('on');document.getElementById('filterFav').classList.remove('on');renderList()};
+document.getElementById('filterFav').onclick=()=>{onlyFav=true;document.getElementById('filterFav').classList.add('on');document.getElementById('filterAll').classList.remove('on');renderList()};
+function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];
+document.getElementById('nowCover').src=tracks[cur][2];renderList();syncNP();
 if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:tracks[cur][0],artist:'Coletânea',artwork:[{src:tracks[cur][2],sizes:'512x512',type:'image/jpeg'}]});
 navigator.mediaSession.setActionHandler('nexttrack',()=>play(cur+1));navigator.mediaSession.setActionHandler('previoustrack',()=>play(cur-1));}
 audio.play();loadLyrics()}
+// Tocando agora
+const np=document.getElementById('nowPlaying'),npSeek=document.getElementById('npSeek');
+function fmt(t){if(!isFinite(t))return'0:00';t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function syncNP(){document.getElementById('npCover').src=tracks[cur][2];document.getElementById('npTitle').textContent=tracks[cur][0];
+document.getElementById('npFav').textContent=isFav(cur)?'❤️':'🤍';
+document.getElementById('npFav').classList.toggle('on',isFav(cur));
+const r=document.getElementById('npRepeat');r.textContent=repeatMode===2?'🔂':'🔁';r.classList.toggle('on',repeatMode>0);
+document.getElementById('npPlay').textContent=audio.paused?'▶':'⏸'}
+document.getElementById('playerTop').onclick=()=>{if(!audio.src)play(0);syncNP();np.classList.add('open')};
+document.getElementById('npBack').onclick=()=>np.classList.remove('open');
+document.getElementById('npPlay').onclick=()=>{if(!audio.src){play(cur);return}audio.paused?audio.play():audio.pause();syncNP()};
+document.getElementById('npNext').onclick=()=>play(cur+1);
+document.getElementById('npPrev').onclick=()=>play(cur-1);
+document.getElementById('npFav').onclick=()=>toggleFav(cur);
+document.getElementById('npRepeat').onclick=()=>{repeatMode=(repeatMode+1)%3;syncNP()};
+document.getElementById('npLyrics').onclick=()=>{loadLyrics();lyricsBox.classList.add('open')};
+let seeking=false;
+npSeek.addEventListener('input',()=>{seeking=true;if(audio.duration)document.getElementById('npCur').textContent=fmt(audio.duration*npSeek.value/1000)});
+npSeek.addEventListener('change',()=>{if(audio.duration)audio.currentTime=audio.duration*npSeek.value/1000;seeking=false});
+audio.addEventListener('play',syncNP);audio.addEventListener('pause',syncNP);
+audio.addEventListener('loadedmetadata',()=>{document.getElementById('npDur').textContent=fmt(audio.duration)});
+// Letra sincronizada linha por linha
 const lyricsBox=document.getElementById('lyrics'),lyricsBody=document.getElementById('lyricsBody'),lyricsText=document.getElementById('lyricsText'),lyricsTitle=document.getElementById('lyricsTitle'),lyricsCover=document.getElementById('lyricsCover');
-let lyricsFor=-1,userScrolling=false,scrollTimer=null;
+let lyricsFor=-1,userScrolling=false,scrollTimer=null,lyricLines=[],currentLine=-1;
 lyricsBody.addEventListener('touchstart',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
 lyricsBody.addEventListener('wheel',()=>{userScrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>userScrolling=false,4000)},{passive:true});
-function loadLyrics(){if(lyricsFor===cur)return;lyricsFor=cur;lyricsTitle.textContent=tracks[cur][0];lyricsCover.src=tracks[cur][2];lyricsText.textContent='Carregando a letra…';lyricsBody.scrollTop=0;
-const n=String(cur+1).padStart(2,'0');fetch('letras/'+n+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(lyricsFor===cur)lyricsText.textContent=t}).catch(()=>{if(lyricsFor===cur)lyricsText.textContent='A letra desta faixa ainda não chegou. Atualize a página no Safari e tente de novo.'})}
+function renderLyrics(text){lyricsText.innerHTML='';lyricLines=[];currentLine=-1;
+text.split('\n').forEach(raw=>{const line=raw.trim();if(!line)return;
+const d=document.createElement('div');const isSection=/^\[.*\]$/.test(line);
+d.className='lyric-line'+(isSection?' section':'');d.textContent=isSection?line.replace(/[\[\]]/g,''):line;
+lyricsText.appendChild(d);if(!isSection)lyricLines.push(d)});
+lyricsBody.scrollTop=0}
+function loadLyrics(){if(lyricsFor===cur)return;lyricsFor=cur;lyricsTitle.textContent=tracks[cur][0];lyricsCover.src=tracks[cur][2];
+lyricsText.innerHTML='<div class="lyric-line">Carregando a letra…</div>';lyricLines=[];currentLine=-1;lyricsBody.scrollTop=0;
+const n=String(cur+1).padStart(2,'0');fetch('letras/'+n+'.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(lyricsFor===cur)renderLyrics(t)}).catch(()=>{if(lyricsFor===cur)lyricsText.innerHTML='<div class="lyric-line">A letra desta faixa ainda não chegou. Atualize a página no Safari e tente de novo.</div>'})}
 document.getElementById('lyricsBtn').onclick=()=>{loadLyrics();lyricsBox.classList.add('open')};
 document.getElementById('lyricsClose').onclick=()=>lyricsBox.classList.remove('open');
 document.getElementById('lyricsBack').onclick=()=>lyricsBox.classList.remove('open');
-audio.addEventListener('timeupdate',()=>{if(!lyricsBox.classList.contains('open')||userScrolling||!audio.duration)return;
-const max=lyricsBody.scrollHeight-lyricsBody.clientHeight;if(max<=0)return;
-const target=max*Math.min(1,Math.max(0,(audio.currentTime/audio.duration-0.02)/0.94));
-lyricsBody.scrollTop+=(target-lyricsBody.scrollTop)*0.08});
+audio.addEventListener('timeupdate',()=>{
+if(audio.duration&&!seeking){npSeek.value=Math.round(1000*audio.currentTime/audio.duration);
+document.getElementById('npCur').textContent=fmt(audio.currentTime);document.getElementById('npDur').textContent=fmt(audio.duration)}
+if(!lyricsBox.classList.contains('open')||!audio.duration||!lyricLines.length)return;
+// distribui proporcionalmente, com respiro no início/fim (intro/outro)
+const p=Math.min(1,Math.max(0,(audio.currentTime/audio.duration-0.03)/0.92));
+const idx=Math.min(lyricLines.length-1,Math.floor(p*lyricLines.length));
+if(idx!==currentLine){currentLine=idx;lyricLines.forEach((el,j)=>{el.classList.toggle('current',j===idx);el.classList.toggle('done',j<idx)});
+if(!userScrolling){const el=lyricLines[idx];lyricsBody.scrollTo({top:el.offsetTop-lyricsBody.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}}});
 document.getElementById('playAll').onclick=()=>play(0);
 document.getElementById('next').onclick=()=>play(cur+1);
 document.getElementById('prev').onclick=()=>play(cur-1);
-audio.addEventListener('ended',()=>{if(cur<tracks.length-1)play(cur+1)});
+audio.addEventListener('ended',()=>{if(repeatMode===2){audio.currentTime=0;audio.play()}
+else if(cur<tracks.length-1)play(cur+1);else if(repeatMode===1)play(0);else syncNP()});
+renderList();syncNP();
 </script>
 </body>
 </html>
