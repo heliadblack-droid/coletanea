@@ -10,6 +10,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Coletânea">
 <meta name="theme-color" content="#1d1020">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+// Trava anti-cache: se houver versão nova publicada, recarrega uma vez.
+(function(){var V='2026-12-16-letra1';
+fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+t=t.trim();if(t&&t!==V&&!sessionStorage.getItem('reloaded-'+t)){sessionStorage.setItem('reloaded-'+t,'1');location.reload();}
+}).catch(function(){});})();
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#2a1530,#170d1c);color:#fff8ee;min-height:100vh;padding:28px 18px 220px}
 h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p{color:#e8d8c8;line-height:1.5}
