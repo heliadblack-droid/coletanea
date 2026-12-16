@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Coletânea">
 <meta name="theme-color" content="#1d1020">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#2a1530,#170d1c);color:#fff8ee;min-height:100vh;padding:28px 18px 120px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#2a1530,#170d1c);color:#fff8ee;min-height:100vh;padding:28px 18px 220px}
 h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p{color:#e8d8c8;line-height:1.5}
 .playall{background:#f08a4b;color:#24101f;border:0;border-radius:999px;padding:14px 22px;font-weight:700;font-size:16px;margin:14px 0 22px}
 .track{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:inherit;border-radius:18px;padding:10px;margin:0 0 12px}
@@ -40,7 +40,8 @@ const tracks=[
 ["Novo Mundo","audio/03-novo-mundo.mp3","capas/03.jpg"],
 ["Família Espiritual","audio/04-familia-espiritual.mp3","capas/04.jpg"],
 ["Felicidade Eterna","audio/05-felicidade-eterna.mp3","capas/05.jpg"],
-["Volta Pra Casa","audio/06-volta-pra-casa.mp3","capas/06.jpg"]];
+["Volta Pra Casa","audio/06-volta-pra-casa.mp3","capas/06.jpg"],
+["Não Desista de Você","audio/07-nao-desista-de-voce.mp3","capas/07.jpg"]];
 let cur=0;const audio=document.getElementById('audio'),list=document.getElementById('list'),now=document.getElementById('now');
 tracks.forEach((t,i)=>{const b=document.createElement('button');b.className='track';b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div>`;b.onclick=()=>play(i);list.appendChild(b)});
 function play(i){cur=(i+tracks.length)%tracks.length;audio.src=tracks[cur][1];now.textContent=tracks[cur][0];document.querySelectorAll('.track').forEach((e,j)=>e.classList.toggle('active',j===cur));
