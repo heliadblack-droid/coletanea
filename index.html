@@ -15,7 +15,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
 // Aviso de atualização: se houver versão nova, mostra faixa no topo com link pra atualizar.
-(function(){var V='2026-12-16-sem-karaoke';
+(function(){var V='2026-12-16-offline';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
 t=t.trim();if(t&&t!==V){
 var d=document.createElement('div');
@@ -46,6 +46,14 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 .lyrics-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:auto;padding:10px 4px 40px}
 .lyrics-body pre{white-space:pre-wrap;font-family:inherit;font-size:19px;line-height:1.75;color:#fff8ee;margin:0}
 .favbtn{background:none;border:0;margin-left:auto;padding:8px;flex-shrink:0}
+.track .tinfo{flex:1;min-width:0}
+.dlbtn{background:none;border:0;padding:8px;flex-shrink:0;color:rgba(255,248,238,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:42px}
+.dlbtn svg{display:block}
+.dlbtn.on{color:#f5c542}
+.dlbtn small{font-size:10px;font-weight:700;color:#f5c542}
+.dlbtn.loading svg{animation:dlspin 1s linear infinite}
+@keyframes dlspin{to{transform:rotate(360deg)}}
+.offline-info{color:#d8c4b2;font-size:14px;margin:0 0 14px}
 .filterbar{display:flex;gap:10px;margin:0 0 16px}
 .filterbar button{flex:1;padding:12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff8ee;font-weight:700}
 .filterbar button.on{background:#f5c542;color:#24101f}
@@ -88,8 +96,8 @@ h1{font-family:Georgia,serif;font-size:34px;margin:0 0 8px}h1 em{color:#f0a868}p
 <p>Músicas autorais e escritas por Heliad Ferreira</p>
 <p>Dê o play e deixe Jeová tocar seu coração!</p>
 <button class="playall" id="playAll"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg>Tocar a coletânea</button>
-<div class="filterbar"><button id="filterAll" class="on">🎵 Todas</button><button id="filterFav">Favoritas</button></div><div id="list"></div>
-<div class="how"><p><b>Chegou faixa nova e não apareceu?</b> Feche o app e abra de novo — ele se atualiza sozinho. Se ainda não aparecer, abra o link da Coletânea no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone), puxe a página pra baixo pra atualizar, e depois abra o ícone de novo. Assim qualquer modificação nova entra no seu app. 🎵</p></div>
+<div class="filterbar"><button id="filterAll" class="on">🎵 Todas</button><button id="filterFav">Favoritas</button></div><p class="offline-info" id="offlineInfo"></p><div id="list"></div>
+<div class="how"><p><b>Quer ouvir sem internet?</b> Toque na setinha para baixo ao lado da faixa para baixar dentro do app. Depois é só dar o play, mesmo sem sinal. Para apagar um download, toque no ✓ amarelo da faixa.</p><p><b>Chegou faixa nova e não apareceu?</b> Feche o app e abra de novo — ele se atualiza sozinho. Se ainda não aparecer, abra o link da Coletânea no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone), puxe a página pra baixo pra atualizar, e depois abra o ícone de novo. Assim qualquer modificação nova entra no seu app. 🎵</p></div>
 <div class="player"><div class="player-top" id="playerTop"><img id="nowCover" src="capas/01.jpg" alt=""><b id="now">Escolha uma faixa</b><button class="expand" aria-label="Abrir tocando agora"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button></div><audio id="audio" controls preload="metadata"></audio>
 <div class="controls"><button id="prev"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM20 6.14v11.72c0 .8-.87 1.3-1.56.88L8.94 12.88a1.04 1.04 0 0 1 0-1.76l9.5-5.86c.69-.42 1.56.08 1.56.88z"/></svg>Anterior</button><button id="lyricsBtn">Letra</button><button id="next">Próxima<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM4 6.14v11.72c0 .8.87 1.3 1.56.88l9.5-5.86a1.04 1.04 0 0 0 0-1.76l-9.5-5.86C4.87 4.84 4 5.34 4 6.14z"/></svg></button></div></div>
 <div class="np" id="nowPlaying"><img class="big" id="npCover" alt=""><h2 id="npTitle"></h2><div class="artist">Coletânea · Heliad Ferreira</div>
@@ -105,7 +113,10 @@ pause:'<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-
 prev:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM20 6.14v11.72c0 .8-.87 1.3-1.56.88L8.94 12.88a1.04 1.04 0 0 1 0-1.76l9.5-5.86c.69-.42 1.56.08 1.56.88z"/></svg>',
 next:'<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM4 6.14v11.72c0 .8.87 1.3 1.56.88l9.5-5.86a1.04 1.04 0 0 0 0-1.76l-9.5-5.86C4.87 4.84 4 5.34 4 6.14z"/></svg>',
 repeat:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/></svg>',
-heart:(f)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5.2 5.2 0 1 1 12 6.01a5.2 5.2 0 1 1 7.5 6.56z"/></svg>'
+heart:(f)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5.2 5.2 0 1 1 12 6.01a5.2 5.2 0 1 1 7.5 6.56z"/></svg>',
+download:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>',
+check:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>',
+spinner:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/></svg>'
 };
 const tracks=[
 ["Um Dia de Cada Vez","audio/01-um-dia-de-cada-vez.mp3","capas/01.jpg"],
@@ -124,10 +135,65 @@ let favs=[];try{favs=JSON.parse(localStorage.getItem('coletanea-favs')||'[]')}ca
 function saveFavs(){try{localStorage.setItem('coletanea-favs',JSON.stringify(favs))}catch(e){}}
 function isFav(i){return favs.includes(i)}
 function toggleFav(i){favs=isFav(i)?favs.filter(x=>x!==i):[...favs,i];saveFavs();renderList();syncNP()}
+// Download offline dentro do app (Cache Storage + Service Worker em sw.js)
+const OFFLINE_CACHE='coletanea-offline-v1';
+const downloaded=new Set(),downloading=new Map();
+let dlSizes={};try{dlSizes=JSON.parse(localStorage.getItem('coletanea-offline-sizes')||'{}')}catch(e){dlSizes={}}
+function saveDlSizes(){try{localStorage.setItem('coletanea-offline-sizes',JSON.stringify(dlSizes))}catch(e){}}
+function fmtMB(bytes){return (bytes/1048576).toFixed(1).replace('.',',')+' MB'}
+function syncOfflineInfo(){const el=document.getElementById('offlineInfo');if(!el)return;
+if(!downloaded.size){el.textContent='Toque na setinha para baixo para baixar uma faixa e ouvir sem internet.';return}
+let total=0;downloaded.forEach(i=>{total+=dlSizes[i]||0});
+el.textContent=downloaded.size+(downloaded.size===1?' faixa baixada':' faixas baixadas')+(total?' · '+fmtMB(total):'')+' · toca sem internet'}
+async function initDownloads(){if(!('caches' in window)){syncOfflineInfo();return}
+try{const cache=await caches.open(OFFLINE_CACHE);
+for(let i=0;i<tracks.length;i++){const hit=await cache.match(tracks[i][1]);
+if(hit){downloaded.add(i);const len=parseInt(hit.headers.get('content-length')||'0',10);
+if(len&&!dlSizes[i])dlSizes[i]=len}}
+saveDlSizes()}catch(e){}
+syncOfflineInfo();renderList()}
+async function fetchToCache(cache,url,onProgress){
+const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
+const type=res.headers.get('content-type')||'application/octet-stream';
+let blob;
+if(res.body&&res.body.getReader&&onProgress){
+const total=parseInt(res.headers.get('content-length')||'0',10);
+const reader=res.body.getReader(),chunks=[];let got=0;
+while(true){const{done,value}=await reader.read();if(done)break;
+chunks.push(value);got+=value.length;
+if(total)onProgress(Math.min(99,Math.round(100*got/total)))}
+blob=new Blob(chunks,{type});
+}else{blob=await res.blob()}
+await cache.put(url,new Response(blob,{headers:{'Content-Type':type,'Content-Length':String(blob.size),'Accept-Ranges':'bytes'}}));
+return blob.size}
+async function downloadTrack(i){
+if(downloading.has(i)||downloaded.has(i))return;
+if(!('caches' in window)){alert('Este aparelho não permite baixar dentro do app. Tente atualizar o navegador.');return}
+downloading.set(i,0);renderList();
+try{
+const cache=await caches.open(OFFLINE_CACHE);
+const size=await fetchToCache(cache,tracks[i][1],pct=>{const prev=downloading.get(i);downloading.set(i,pct);if(pct-prev>=5)renderList()});
+// Capa e letra junto, pra faixa baixada ficar completa sem internet.
+try{await fetchToCache(cache,tracks[i][2])}catch(e){}
+try{await fetchToCache(cache,'letras/'+String(i+1).padStart(2,'0')+'.txt')}catch(e){}
+downloaded.add(i);dlSizes[i]=size;saveDlSizes();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}catch(e){
+alert('Não consegui baixar agora. Confira sua internet e toque na setinha de novo.');
+}
+downloading.delete(i);syncOfflineInfo();renderList()}
+async function removeDownload(i){
+if(!confirm('Remover o download de "'+tracks[i][0]+'"? Ela volta a precisar de internet para tocar.'))return;
+try{const cache=await caches.open(OFFLINE_CACHE);
+await cache.delete(tracks[i][1]);await cache.delete(tracks[i][2]);
+await cache.delete('letras/'+String(i+1).padStart(2,'0')+'.txt')}catch(e){}
+downloaded.delete(i);delete dlSizes[i];saveDlSizes();syncOfflineInfo();renderList()}
 function renderList(){list.innerHTML='';tracks.forEach((t,i)=>{if(onlyFav&&!isFav(i))return;
+const isDl=downloaded.has(i),pct=downloading.get(i);
 const b=document.createElement('div');b.className='track'+(i===cur&&audio.src?' active':'');
-b.innerHTML=`<img src="${t[2]}" alt=""><div><b>${i+1}. ${t[0]}</b><span>Toque para ouvir</span></div><button class="favbtn${isFav(i)?' on':''}" aria-label="Favoritar">${ICON.heart(isFav(i))}</button>`;
-b.querySelector('img').onclick=()=>play(i);b.querySelector('div').onclick=()=>play(i);
+b.innerHTML=`<img src="${t[2]}" alt=""><div class="tinfo"><b>${i+1}. ${t[0]}</b><span>${isDl?'Baixada · toca sem internet':'Toque para ouvir'}</span></div><button class="dlbtn${isDl?' on':''}${pct!==undefined?' loading':''}" aria-label="${isDl?'Remover download':'Baixar para ouvir sem internet'}">${pct!==undefined?ICON.spinner+(pct?'<small>'+pct+'%</small>':''):isDl?ICON.check:ICON.download}</button><button class="favbtn${isFav(i)?' on':''}" aria-label="Favoritar">${ICON.heart(isFav(i))}</button>`;
+b.querySelector('img').onclick=()=>play(i);b.querySelector('.tinfo').onclick=()=>play(i);
+b.querySelector('.dlbtn').onclick=e=>{e.stopPropagation();isDl?removeDownload(i):downloadTrack(i)};
 b.querySelector('.favbtn').onclick=e=>{e.stopPropagation();toggleFav(i)};list.appendChild(b)});
 if(onlyFav&&!list.children.length)list.innerHTML='<p>Nenhuma favorita ainda. Toque no coração de uma faixa pra favoritar</p>'}
 document.getElementById('filterAll').onclick=()=>{onlyFav=false;document.getElementById('filterAll').classList.add('on');document.getElementById('filterFav').classList.remove('on');renderList()};
@@ -184,7 +250,12 @@ document.getElementById('next').onclick=()=>play(cur+1);
 document.getElementById('prev').onclick=()=>play(cur-1);
 audio.addEventListener('ended',()=>{if(repeatMode===2){audio.currentTime=0;audio.play()}
 else if(cur<tracks.length-1)play(cur+1);else if(repeatMode===1)play(0);else syncNP()});
-renderList();syncNP();
+renderList();syncNP();initDownloads();
+// Service Worker: toca as faixas baixadas sem internet (ver sw.js).
+// updateViaCache:'none' garante que o sw.js novo seja buscado sem cache velho.
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+.then(reg=>{reg.update().catch(()=>{})}).catch(()=>{})}
 </script>
 </body>
 </html>
